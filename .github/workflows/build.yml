@@ -20,7 +20,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: 안드로이드 SDK 경로 지정
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "sdk.dir=$ANDROID_HOME" > src/local.properties
+          cat src/local.properties
 
       - uses: gradle/actions/setup-gradle@v4
         with:
