@@ -1,0 +1,36 @@
+name: APK 빌드
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 소스 내려받기
+        run: |
+          curl -sL -o src.zip https://linkpick-llp.pages.dev/linkpick-app-src.zip
+          mkdir -p src
+          unzip -q -o src.zip -d src
+          ls -la src
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: APK 만들기
+        run: cd src && gradle assembleDebug --no-daemon --stacktrace
+
+      - name: APK 올리기
+        uses: actions/upload-artifact@v4
+        with:
+          name: linkpick-apk
+          path: src/app/build/outputs/apk/debug/app-debug.apk
