@@ -4,10 +4,15 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: 소스 내려받기
         run: |
           curl -sL -o src.zip https://linkpick-llp.pages.dev/linkpick-app-src.zip
@@ -21,10 +26,7 @@ jobs:
           java-version: '17'
 
       - name: 안드로이드 SDK 경로 지정
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "sdk.dir=$ANDROID_HOME" > src/local.properties
-          cat src/local.properties
+        run: echo "sdk.dir=$ANDROID_HOME" > src/local.properties
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -38,3 +40,13 @@ jobs:
         with:
           name: linkpick-apk
           path: src/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: APK 저장소에 올리기
+        run: |
+          mkdir -p dist
+          cp src/app/build/outputs/apk/debug/app-debug.apk dist/linkpick.apk
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -f dist/linkpick.apk
+          git commit -m "APK 빌드 결과" || echo "변경 없음"
+          git push
